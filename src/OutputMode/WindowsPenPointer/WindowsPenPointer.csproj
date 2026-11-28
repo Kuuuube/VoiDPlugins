@@ -1,5 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <PenPointerLibrary>true</PenPointerLibrary>
+    <VoiDLibrary>true</VoiDLibrary>
   </PropertyGroup>
 </Project>

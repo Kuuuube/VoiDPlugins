@@ -8,8 +8,9 @@ namespace VoiDPlugins.Library.PenPointer
     {
         private readonly IntPtr _penHandle;
         private readonly POINTER_TYPE_INFO[] pointer;
+        public readonly bool UseModernPointer = Environment.OSVersion.Version.Build >= 22000;
 
-        public PointerDevice(POINTER_INPUT_TYPE pointerType)
+        public PointerDevice(POINTER_INPUT_TYPE pointerType, uint width = 65535, uint height = 65535)
         {
             var _pointerInfo = new POINTER_INFO
             {
@@ -47,8 +48,21 @@ namespace VoiDPlugins.Library.PenPointer
                 }
             };
 
+            var _params = new SYNTHETIC_DEVICE_CREATION_PARAMS
+            {
+                pointerType = pointerType,
+                maxCount = 1,
+                feedbackMode = POINTER_FEEDBACK_MODE.INDIRECT,
+                deviceWidth = width,
+                deviceHeight = height,
+                options = SYNTHETIC_DEVICE_CREATION_OPTIONS.SDCO_PHYSICAL_SIZE
+            };
+
             // Retrieve handle to custom pen
-            _penHandle = NativeMethods.CreateSyntheticPointerDevice(pointerType, 1, POINTER_FEEDBACK_MODE.INDIRECT);
+            if (UseModernPointer)
+                _penHandle = NativeMethods.CreateSyntheticPointerDevice2(_params);
+            else
+                _penHandle = NativeMethods.CreateSyntheticPointerDevice(pointerType, 1, POINTER_FEEDBACK_MODE.INDIRECT);
             var err = Marshal.GetLastWin32Error();
             if (err < 0 || _penHandle == IntPtr.Zero)
                 throw new Exception("Failed to create handle.");
@@ -76,8 +90,16 @@ namespace VoiDPlugins.Library.PenPointer
 
         public void SetPosition(POINT point)
         {
-            pointer![0].penInfo.pointerInfo.ptPixelLocation = point;
-            pointer[0].penInfo.pointerInfo.ptPixelLocationRaw = point;
+            if (UseModernPointer)
+            {
+                pointer![0].penInfo.pointerInfo.ptHimetricLocation = point;
+                pointer![0].penInfo.pointerInfo.ptHimetricLocationRaw = point;
+            }
+            else
+            {
+                pointer![0].penInfo.pointerInfo.ptPixelLocation = point;
+                pointer![0].penInfo.pointerInfo.ptPixelLocationRaw = point;
+            }
         }
 
         public void SetPressure(uint pressure)

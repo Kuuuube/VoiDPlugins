@@ -21,6 +21,27 @@ namespace VoiDPlugins.Library.PenPointer
         }
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public struct RECT
+    {
+        public int left;
+        public int top;
+        public int right;
+        public int bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct MSG
+    {
+        public IntPtr hwnd;
+        public uint message;
+        public UIntPtr wParam;
+        public IntPtr lParam;
+        public uint time;
+        public POINT pt;
+        public uint lPrivate;
+    }
+
     /// <summary>
     /// Identifies the pointer input types.
     /// </summary>
@@ -362,6 +383,13 @@ namespace VoiDPlugins.Library.PenPointer
         TILT_Y = 0x00000008
     }
 
+    public enum SYNTHETIC_DEVICE_CREATION_OPTIONS
+    {
+        SDCO_NONE = 0x0,
+        SDCO_PHYSICAL_SIZE = 0x1,
+        SDCO_TOUCHPAD_GESTURE_ONLY = 0x2
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     public struct POINTER_INFO
     {
@@ -415,11 +443,26 @@ namespace VoiDPlugins.Library.PenPointer
         public string productString;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe struct SYNTHETIC_DEVICE_CREATION_PARAMS
+    {
+        public POINTER_INPUT_TYPE pointerType;
+        public uint maxCount;
+        public POINTER_FEEDBACK_MODE feedbackMode;
+        public void* hMonitor;
+        public uint deviceWidth;
+        public uint deviceHeight;
+        public SYNTHETIC_DEVICE_CREATION_OPTIONS options;
+    }
+
     public static class NativeMethods
     {
         [DllImport("user32.dll", SetLastError = true, CallingConvention = CallingConvention.StdCall)]
         public static extern IntPtr CreateSyntheticPointerDevice(POINTER_INPUT_TYPE pointerType,
                                                                            ulong maxCount, POINTER_FEEDBACK_MODE mode);
+
+        [DllImport("user32.dll", SetLastError = true, CallingConvention = CallingConvention.StdCall)]
+        public static extern IntPtr CreateSyntheticPointerDevice2(SYNTHETIC_DEVICE_CREATION_PARAMS pParams);
 
         [DllImport("user32.dll", SetLastError = true, CallingConvention = CallingConvention.StdCall)]
         [return: MarshalAs(UnmanagedType.Bool)]

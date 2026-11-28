@@ -2,6 +2,7 @@ using System;
 using System.Numerics;
 using OpenTabletDriver.Plugin.Platform.Pointer;
 using VoiDPlugins.Library.PenPointer;
+using static VoiDPlugins.Library.PenPointer.PenPointerConstants;
 
 namespace VoiDPlugins.OutputMode
 {
@@ -12,9 +13,9 @@ namespace VoiDPlugins.OutputMode
         private bool _lastContact;
         private bool _dirty;
 
-        public WindowsPenPointerHandler()
+        public WindowsPenPointerHandler(uint width, uint height)
         {
-            _pointerDevice = new PointerDevice(POINTER_INPUT_TYPE.PT_PEN);
+            _pointerDevice = new PointerDevice(POINTER_INPUT_TYPE.PT_PEN, width, height);
             _inContact = false;
             _lastContact = false;
         }
@@ -37,7 +38,10 @@ namespace VoiDPlugins.OutputMode
         {
             _dirty = true;
             _pointerDevice.SetPointerFlags(POINTER_FLAGS.INRANGE);
-            _pointerDevice.SetPosition(new POINT((int)Math.Round(pos.X), (int)Math.Round(pos.Y)));
+
+            var _scaledPos = _pointerDevice.UseModernPointer ? pos * HIMETRIC_SCALING_FACTOR : pos;
+            _pointerDevice.SetPosition(new POINT((int)Math.Round(_scaledPos.X), (int)Math.Round(_scaledPos.Y)));
+
             if (_inContact != _lastContact)
             {
                 if (_inContact)
