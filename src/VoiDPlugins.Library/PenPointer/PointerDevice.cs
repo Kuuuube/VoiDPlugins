@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using OpenTabletDriver.Plugin;
 
 namespace VoiDPlugins.Library.PenPointer
 {
@@ -60,9 +61,15 @@ namespace VoiDPlugins.Library.PenPointer
 
             // Retrieve handle to custom pen
             if (UseModernPointer)
+            {
+                Log.Write("WinPenPointer", "Initialized SyntheticPointerDevice2");
                 _penHandle = NativeMethods.CreateSyntheticPointerDevice2(_params);
+            }
             else
+            {
+                Log.Write("WinPenPointer", "Initialized SyntheticPointerDevice");
                 _penHandle = NativeMethods.CreateSyntheticPointerDevice(pointerType, 1, POINTER_FEEDBACK_MODE.INDIRECT);
+            }
             var err = Marshal.GetLastWin32Error();
             if (err < 0 || _penHandle == IntPtr.Zero)
                 throw new Exception("Failed to create handle.");
