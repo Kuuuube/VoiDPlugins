@@ -9,6 +9,10 @@ namespace VoiDPlugins.Library.PenPointer
     {
         private readonly IntPtr _penHandle;
         private readonly POINTER_TYPE_INFO[] pointer;
+
+        /// <summary>
+        /// <c>True</c> if the current OS is Windows 11 (<c>>=10.0.22000</c>)
+        /// </summary>
         public readonly bool UseModernPointer = Environment.OSVersion.Version.Build >= 22000;
 
         public PointerDevice(POINTER_INPUT_TYPE pointerType, uint width = 65535, uint height = 65535)
