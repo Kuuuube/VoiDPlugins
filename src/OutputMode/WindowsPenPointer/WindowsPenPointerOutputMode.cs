@@ -34,7 +34,7 @@ namespace VoiDPlugins.OutputMode
                 {
                     return _pointer;
                 }
-                Log.Write("WinInk", "Pointer reference not available, returning dummy");
+                Log.Write("WinPenPointer", "Pointer reference not available, returning dummy");
                 return _dummyPointer;
             }
             set { }
